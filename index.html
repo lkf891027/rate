@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173b35">
+<title>歐洲旅行匯率換算器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 15px;
+  background: #f3f6f2;
+  color: #263b32;
+  font-family: -apple-system, BlinkMacSystemFont,
+               "Segoe UI", sans-serif;
+}
+
+.container {
+  max-width: 480px;
+  margin: auto;
+}
+
+.header {
+  background: #173b35;
+  color: white;
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+
+.header h1 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+
+.header p {
+  font-size: 13px;
+  color: #d2e2d9;
+  margin: 0;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 12px #00000008;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #718078;
+  margin-bottom: 8px;
+}
+
+select, input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce5dd;
+  border-radius: 11px;
+  font-size: 17px;
+  background: white;
+  color: #263b32;
+}
+
+input {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.result {
+  background: #e4f1e8;
+  padding: 18px;
+  border-radius: 14px;
+  margin-top: 15px;
+}
+
+.result small {
+  color: #547262;
+}
+
+.result h2 {
+  font-size: 30px;
+  margin: 8px 0;
+  word-break: break-word;
+}
+
+button {
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  background: #e8eee9;
+  color: #173b35;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button.active {
+  background: #173b35;
+  color: white;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.buttons button {
+  flex: 1;
+}
+
+.rate-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0ed;
+  font-size: 14px;
+  gap: 10px;
+}
+
+.rate-row:last-child {
+  border-bottom: none;
+}
+
+.rate-row b {
+  text-align: right;
+}
+
+.edit-area {
+  display: none;
+  margin-top: 15px;
+}
+
+.edit-area.show {
+  display: block;
+}
+
+.edit-area input {
+  font-size: 16px;
+  margin: 6px 0 14px;
+}
+
+.note {
+  color: #849087;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <small>EUROPE WINTER TRIP 2026/27</small>
+    <h1>💱 旅行匯率換算器</h1>
+    <p>捷克・奧地利・匈牙利・德國・挪威</p>
+  </div>
+
+  <div class="card">
+
+    <div class="field">
+      <label>選擇外幣</label>
+      <select id="currency">
+        <option value="EUR">🇪🇺 EUR｜歐元</option>
+        <option value="CZK">🇨🇿 CZK｜捷克克朗</option>
+        <option value="HUF">🇭🇺 HUF｜匈牙利福林</option>
+        <option value="NOK">🇳🇴 NOK｜挪威克朗</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>換算方向</label>
+      <select id="direction">
+        <option value="foreign">外幣 → 台幣</option>
+        <option value="twd">台幣 → 外幣</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label id="amountLabel">輸入外幣金額</label>
+      <input
+        type="number"
+        id="amount"
+        value="100"
+        min="0"
+        step="any"
+        placeholder="請輸入金額"
+      >
+    </div>
+
+    <div class="result">
+      <small id="resultLabel">約合新台幣</small>
+      <h2 id="result">NT$ 3,535</h2>
+      <small id="rateText">1 EUR ≈ NT$ 35.35</small>
+    </div>
+
+    <div class="buttons">
+      <button id="foreignBtn" class="active"
+        onclick="setDirection('foreign')">
+        外幣換台幣
+      </button>
+
+      <button id="twdBtn"
+        onclick="setDirection('twd')">
+        台幣換外幣
+      </button>
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <h3>📊 參考匯率</h3>
+
+    <div id="rateList"></div>
+
+    <p class="note">
+      以下為預設估算匯率，非即時銀行牌告匯率。
+      刷卡及換現金時可能因銀行匯差、手續費而不同。
+    </p>
+
+    <button onclick="toggleEdit()">
+      ✏️ 修改匯率
+    </button>
+
+    <button onclick="resetRates()">
+      恢復預設
+    </button>
+
+    <div id="editArea" class="edit-area">
+      <p class="note">
+        請輸入 1 單位外幣可以換算多少台幣。
+      </p>
+      <div id="editFields"></div>
+    </div>
+
+  </div>
+
+  <p class="note" style="text-align:center">
+    Europe Winter Trip 💚<br>
+    離線也能使用
+  </p>
+
+</div>
+
+<script>
+
+// 預設參考匯率：1 外幣 = 幾元台幣
+// 可依實際銀行匯率自行修改
+
+const defaultRates = {
+  EUR: 35.35,
+  CZK: 1.45,
+  HUF: 0.09679,
+  NOK: 3.32
+};
+
+let rates = {...defaultRates};
+
+const currencyNames = {
+  EUR: "🇪🇺 歐元 EUR",
+  CZK: "🇨🇿 捷克克朗 CZK",
+  HUF: "🇭🇺 匈牙利福林 HUF",
+  NOK: "🇳🇴 挪威克朗 NOK"
+};
+
+let direction = "foreign";
+
+function formatNumber(number, digits = 2) {
+  return new Intl.NumberFormat("zh-TW", {
+    maximumFractionDigits: digits
+  }).format(number);
+}
+
+// 取得目前選擇幣別
+function getCurrency() {
+  return document.getElementById("currency").value;
+}
+
+// 切換換算方向
+function setDirection(value) {
+  direction = value;
+
+  document.getElementById("direction").value = value;
+
+  document.getElementById("foreignBtn")
+    .classList.toggle("active", value === "foreign");
+
+  document.getElementById("twdBtn")
+    .classList.toggle("active", value === "twd");
+
+  update();
+}
+
+// 核心換算功能
+function update() {
+
+  const currency = getCurrency();
+  const amount = Number(
+    document.getElementById("amount").value
+  ) || 0;
+
+  const rate = rates[currency];
+
+  let result;
+
+  if (direction === "foreign") {
+
+    result = amount * rate;
+
+    document.getElementById("amountLabel").innerText =
+      "輸入外幣金額（" + currency + "）";
+
+    document.getElementById("resultLabel").innerText =
+      "約合新台幣";
+
+    document.getElementById("result").innerText =
+      "NT$ " + formatNumber(result);
+
+  } else {
+
+    result = amount / rate;
+
+    document.getElementById("amountLabel").innerText =
+      "輸入新台幣金額（TWD）";
+
+    document.getElementById("resultLabel").innerText =
+      "約可換得 " + currency;
+
+    document.getElementById("result").innerText =
+      formatNumber(result) + " " + currency;
+
+  }
+
+  document.getElementById("rateText").innerText =
+    "1 " + currency + " ≈ NT$ " +
+    formatNumber(rate, 5);
+}
+
+// 顯示匯率表
+function renderRates() {
+
+  const list = document.getElementById("rateList");
+
+  list.innerHTML = "";
+
+  Object.keys(rates).forEach(currency => {
+
+    list.innerHTML += `
+      <div class="rate-row">
+        <span>${currencyNames[currency]}</span>
+        <b>NT$ ${formatNumber(rates[currency], 5)}</b>
+      </div>
+    `;
+
+  });
+
+  renderEditFields();
+}
+
+// 產生匯率修改欄位
+function renderEditFields() {
+
+  const area = document.getElementById("editFields");
+
+  area.innerHTML = "";
+
+  Object.keys(rates).forEach(currency => {
+
+    area.innerHTML += `
+      <label>${currencyNames[currency]}</label>
+      <input
+        type="number"
+        min="0"
+        step="any"
+        value="${rates[currency]}"
+        data-currency="${currency}"
+      >
+    `;
+
+  });
+
+  area.querySelectorAll("input").forEach(input => {
+
+    input.addEventListener("change", function() {
+
+      const currency = this.dataset.currency;
+      const value = Number(this.value);
+
+      if (value > 0) {
+        rates[currency] = value;
+        renderRates();
+        update();
+      }
+
+    });
+
+  });
+
+}
+
+// 開關修改匯率
+function toggleEdit() {
+
+  document.getElementById("editArea")
+    .classList.toggle("show");
+
+}
+
+// 恢復預設匯率
+function resetRates() {
+
+  rates = {...defaultRates};
+
+  renderRates();
+  update();
+
+}
+
+// 監聽輸入變化
+document.getElementById("amount")
+  .addEventListener("input", update);
+
+document.getElementById("currency")
+  .addEventListener("change", update);
+
+document.getElementById("direction")
+  .addEventListener("change", function() {
+    setDirection(this.value);
+  });
+
+// 初始化
+renderRates();
+update();
+
+</script>
+
+</body>
+</html>
